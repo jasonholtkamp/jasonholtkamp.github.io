@@ -11,7 +11,7 @@ const PROJECTS = [
   { key: 'hrl', name: 'Cryogenic RF interconnects', short: 'HRL cryogenic RF', org: 'HRL Laboratories', from: m(2025, 6), to: m(2026, 4), full: true, tags: { rf: 1, em: 1, test: 1, pcb: .6 },
     text: 'Simulation and test of high-frequency substrates used as interconnects at cryogenic temperatures for quantum applications.' },
   { key: 'statorEM', name: 'PCB stator, electromagnetics', short: 'PCB stator, EM', org: 'MAE capstone project, UC San Diego', from: m(2024, 9), to: m(2025, 3), full: true, tags: { em: 1, pcb: 1, lead: .7, mech: .3 },
-    text: 'Simulation and design work for an axial-flux drone generator whose windings are printed on a circuit board, with a goal output of 2 kW of 24 V, three-phase power.' },
+    text: 'Simulation and design work for a drone-mounted, axial-flux generator whose windings are printed on a circuit board, with a goal output of 2 kW of 24 V, three-phase power.' },
   { key: 'statorMech', name: 'PCB stator, mechanical', short: 'PCB stator, mechanical', org: 'MAE capstone project, UC San Diego', from: m(2024, 9), to: m(2025, 3), full: true, tags: { mech: 1, test: 1, lead: .7, pcb: .4 },
     text: 'A machined testbench for the same project, designed to verify the results of thermal simulations.' },
   { key: 'lumitron', name: 'Lumitron lasers and RF', short: 'Lumitron lasers and RF', org: 'Lumitron Technologies', from: m(2022, 2), to: m(2023, 9), when: 'Two internships, 2022 and 2023', full: true, tags: { opt: .9, ctl: .6, rf: .6, mech: .5, test: .5, lead: .4 },
@@ -46,7 +46,7 @@ const SITE_ONLY = [
 ], EVERY = [...PROJECTS, ...SITE_ONLY];
 // The regular website's words: a title and one or two sentences that need no engineering background.
 const PLAIN = {
-  statorEM: ['Drone-mounted generator with printed windings', 'Design and simulation of a 2 kW generator for use on drones. Its coils are printed on a circuit board instead of wound from wire.'],
+  statorEM: ['Drone-mounted PCB-stator generator', 'Simulation and design work for a drone-mounted, axial-flux generator whose windings are printed on a circuit board, with a goal output of 2 kW of 24 V, three-phase power.'],
   statorMech: ['Thermal testing of a drone-mounted PCB-stator generator', 'A machined testbench for the PCB stator project, designed to verify the results of thermal simulations.'],
   lens: ['Automated M12 lens testing', 'Test rigs and procedures for small camera lenses, covering stray light, temperature limits, and routine checks on hundreds of samples.'],
   lumitron: ['Lasers, RF, X-rays, and particle accelerators', 'Two internships at a company that makes X-rays with lasers and electron beams. I worked on keeping laser beams on target, keeping people safe around them, and preparing high-power accelerator parts.'],
@@ -64,14 +64,14 @@ const PLAIN = {
   tuas: ['Wings for an unmanned aircraft', 'Cut foam molds and laid up composite parts, from small control surfaces to six-foot wings.'],
   c6: ['Product design for C6 Systems', 'A year of electromechanical product design for consulting clients, including a motorized, waterproof stand for an ophthalmic microscope that carries a 50 lb microscope head and the weight of a person’s head.'],
 };
-const GROUPS = [['work', 'Work', ['hrl', 'lumitron', 'lens', 'surge', 'photonics', 'c6']], ['projects', 'Projects', ['drone', 'statorEM', 'statorMech', 'sweeper', 'mae3', 'lab', 'cart', 'tuas']], ['leadership', 'Leadership and campus', ['ucha', 'clock', 'av']]];
+const GROUPS = [['work', 'Work', ['hrl', 'lumitron', 'lens', 'surge', 'photonics', 'c6']], ['projects', 'Projects', ['drone', 'statorEM', 'statorMech', 'sweeper', 'mae3', 'lab', 'cart', 'tuas']], ['leadership', 'Leadership', ['ucha', 'clock', 'av']]];
 const slug = s => s.toLowerCase().replace(/[\u2018\u2019\u201c\u201d']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 PROJECTS.forEach((p, i) => { p.no = i + 1; });
 EVERY.forEach(p => { p.slug = slug(p.name); [p.title, p.plain] = PLAIN[p.key]; });
 const FULL = PROJECTS.filter(p => p.full), NOTES = PROJECTS.filter(p => !p.full);
 const ABOUT = { key: 'about', name: 'Jason Holtkamp', org: 'Mechanical & Electrical Engineer',
-  text: 'I study the intersection of mechanical and electrical engineering: RF, optics, motors, test rigs, robotics, and drones.',
-  points: ['M.S. Mechanical Engineering and M.S. Electrical Engineering, UCLA, expected June 2028', 'B.S. Mechanical Engineering, UC San Diego, June 2025, cum laude', 'Previously RF/EM research scientist at HRL Laboratories'],
+  text: 'I study the intersection of mechanical and electrical engineering: RF, optics, motors, test rigs, robotics, and drones. I most recently worked on the HRL Laboratories quantum program as an RF/EM research scientist. Now, I’m working toward dual master’s degrees at UCLA while developing a free-space optical communication system for drone swarms.',
+  points: ['M.S. Mechanical Engineering and M.S. Electrical Engineering, UCLA, expected June 2028', 'B.S. Mechanical Engineering, UC San Diego, June 2025, cum laude'],
   links: [['LinkedIn', 'https://www.linkedin.com/in/jason-holtkamp/'], ['X / Twitter', 'https://x.com/JasonHoltkamp']] }; // an empty address shows as a placeholder
 // trace colors: one for each full write-up, so a project keeps its color wherever it sits in the order; gray for the short notes
 const HUE = { statorEM: '#ffff3c', statorMech: '#6cc4ff', lens: '#ff8ad8', lumitron: '#7dff7d', hrl: '#ffb347', sweeper: '#5ff5e6', mae3: '#ff8573', drone: '#c7a2ff', lab: '#c8f050', ucha: '#ffffff', surge: '#dba878' }, MEM = '#9a9ca3', hueOf = p => HUE[p.key] || MEM;

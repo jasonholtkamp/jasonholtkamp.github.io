@@ -96,7 +96,7 @@ function figure(f, color) {
 const para = t => t[0] === '?' ? `<p class="note">${t.slice(1).trim()}</p>` : `<p>${t}</p>`;
 const sections = (s, color) => s.parts.map((x, i) => `<section class="win ws f-${x.fig?.wide ? 'wide' : x.fig?.type || 'none'}${x.one ? ' one' : x.p.length > 1 ? ' two' : ''}" data-n="${i}"><div class="tx"><h3><b style="color:${color}">${i + 1}</b>${x.h}</h3>${x.p.length ? x.p.map(para).join('') : '<p class="todo">To be written.</p>'}</div>${figure(x.fig, color)}</section>`).join('');
 const writeSheet = (p, color, trace, after) => { const s = storyOf(p), next = FULL[(FULL.indexOf(p) + 1) % FULL.length];
-  return `<div class="strip" style="--c:${color}"><div class="sw">${trace}<div class="lit">${trace}</div><i class="cur"></i><span class="sm"></span></div><p class="now"></p></div>
+  return `<div class="strip" style="--c:${color}"><div class="sw">${trace}<div class="lit">${trace}</div><i class="cur"></i><span class="sm"></span></div></div>
   <header class="win wh"><div><p class="kind">Write-up for trace ${p.no}${s.draft ? '. First draft.' : ''}</p><h2>${p.name}</h2><p class="org">${p.org}${dates(p) ? '<br>' + dates(p) : ''}</p><p class="lead">${s.lead || p.text}</p></div>${s.facts ? `<table>${s.facts.map(([a, b], i) => `<tr><th><b>${i + 1}</b>${a}</th><td>${b}</td></tr>`).join('')}</table>` : ''}</header>`
   + sections(s, color)
   + `<footer class="win wf"><div class="tx"><p class="kind">Next write-up</p><h2>${next.name}</h2><p>${next.text}</p><p class="go"><button class="solid" data-write="${next.key}">Read it</button><button data-k="${p.key}">Back to trace ${p.no}</button></p></div><div class="pl">${after(next)}</div></footer>`; };
