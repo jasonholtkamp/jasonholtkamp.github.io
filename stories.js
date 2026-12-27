@@ -16,7 +16,7 @@ const STORIES = {
         'KickStage wanted 24 V straight out of the stator, with no converter to step the voltage down. At 2 kW, that works out to about 48 A, assuming a perfect power factor. If the winding has a resistance of just 1 Ω, 48 A produces about 2,300 W of heat, which is more than the intended electrical power output.',
         'Because the heat scales with the square of the current, splitting the current between layers helps a lot. Ten layers carrying just under 5 A each make about 230 W in total. This is still a lot of heat for a 6-inch piece of FR4, but it was at least a problem we could work on, so the goal became to maximize current at 24 V in a single layer.',
       ],
-        fig: { type: 'plot', cap: 'Heat produced when 48 A is split evenly between layers, at 1 Ω per layer.', x: [1, 12], xu: 'layers', xdp: 0, y: [0, 2400], yu: 'W', dp: 0, mark: [0, 10], traces: [['Copper loss', n => 2304 / n]] } },
+        fig: { type: 'plot', cap: 'Heat produced when 48 A is split evenly between layers, at 1 Ω per layer.', x: [1, 12], xu: 'layers', xu1: 'layer', xdp: 0, y: [0, 2500], yu: 'W', dp: 0, mark: [0, 10], traces: [['Copper loss', n => 2304 / n]] } },
       { h: 'Simulation set-up', p: [
         'Each stator was drawn in KiCad, placed between two rotors in Fusion, and simulated in Maxwell. All of the voltage came from the rotor magnets moving past the coils at 9,500 rpm, and each motor phase was wired to a dummy load. This simplified setup was great for comparing designs, but not for predicting the performance of a real generator.',
         'To keep the number of variables under control, I only considered concentric windings and left out the traces that connect the coils to each other. I also left out the board itself, since FR4 isn’t magnetic and has no real effect on the field. The air gap was swept from 0.5 mm to 5 mm.',
@@ -29,12 +29,12 @@ const STORIES = {
         fig: MODELS.ssdr },
       { h: 'Results', p: [
         'After some troubleshooting with magnetic material polarities, I was able to get the Maxwell simulations working as expected, with as many variables parameterized as possible to make sweeps easier to perform.',
-        'These sweeps revealed that the length of the air gap was an important compromise. At 2 mm, the distortion was 5-10%, and at 1 mm this increased to 20%, which is too much for a generator. Increasing the air gap past 3 mm caused too much of the flux to be lost, rapidly reducing efficiency.',
+        'These sweeps showed that the length of the air gap was an important compromise. At 2 mm, the distortion was 5-10%, and at 1 mm this increased to 20%, which is too much for a generator. Increasing the air gap past 3 mm caused too much of the flux to be lost, rapidly reducing efficiency.',
       ],
-        fig: { type: 'plot', wide: true, x: [0, 1.6], xu: 'ms', y: [-60, 60], mark: false, traces: [['Phase A', VOLTS.A, '#ff5a5a'], ['Phase B', VOLTS.B, '#4dff4d'], ['Phase C', VOLTS.C, '#4dc3ff']], cap: 'Voltage waveform from a Maxwell simulation with two rotors.', alt: 'Voltage plot showing three clean sine waves, one for each phase' } },
+        fig: { type: 'plot', wide: true, x: [0, 1.6], xu: 'ms', y: [-75, 75], step: 30, mark: false, traces: [['Phase A', VOLTS.A, '#ff5a5a'], ['Phase B', VOLTS.B, '#4dff4d'], ['Phase C', VOLTS.C, '#4dc3ff']], cap: 'Voltage waveform from a Maxwell simulation with two rotors. The y-axis is in volts.', alt: 'Voltage plot showing three clean sine waves, one for each phase' } },
       { h: 'Lessons learned', p: [
         'Concentric windings generated far higher voltage than we wanted at almost any number of turns, so they’re a poor fit for a low-voltage, high-current generator. Radial or parallel windings would be a better place to start, as their lower path length reduces resistance, increases efficiency, and decreases voltage.',
-        'If I had more control over the requirements, I would let the stator run at high voltage and put a converter after it. Trying to output 48 A from a circuit board is an unnecessarily hard and inefficient way to generate 24 V power.',
+        'If I had more control over the requirements, I would let the stator run at high voltage and put a converter after it. Trying to output 48 A from a circuit board is an unnecessarily hard and inefficient way to generate 24 V power; the losses from the high current will almost always be greater than the losses from the voltage conversion.',
         'We had also planned on using Halbach arrays, in which the magnets are arranged to push most of the field toward the board. They need expensive, custom-fabricated magnets and are difficult to assemble, so we were unable to utilize them in time. In fact, the project was so rushed that my team and I were unable to mount any magnets to the rotors at all, hence why I only discussed simulations in this write-up.',
         'The biggest obstacle in the simulation process was the workflow. Each simulation took several hours, and changing the coil parameters required editing the circuit in KiCad, importing the STEP file into Fusion to add the rotors and edit the traces to be easier to simulate, and then importing the assembly into Maxwell. Someday soon, I want to revisit this project and leverage AI’s programming abilities to speed up the process so I can get some meaningful characterizations out of it.',
       ] },
@@ -64,7 +64,7 @@ const STORIES = {
         'With 1 A through the 30-turn board and no airflow, the hottest thermocouple settled at 114 °C. At 2,000 rpm it settled at 91 °C, and at 3,000 rpm it was down to 68 °C. Averaged over three thermocouples spaced evenly from the center of the PCB, a 3,000 rpm rotor took the board from 87 °C to 47 °C.',
         'So the spinning rotor did cool the board by a significant margin. We did not get to quantify how much of this was due to the blades and holes, since we were unable to compare multiple rotor designs.',
       ],
-        fig: { type: 'plot', cap: 'Temperature at the middle of the coils, with 1 A DC through the 30-turn coils.', x: [0, 310], xu: 's', xdp: 0, y: [0, 140], yu: '\u00b0C', mark: [0, 300], traces: [['3,000 rpm', [0, 310, [21.7, 29, 36.1, 42.3, 48, 51.8, 55.2, 58.1, 60.9, 63.1, 65.3, 66.7, 67.2, 67.7, 67.9, 67.9, 68.1, 68.4, 68.7, 68.8, 69, 69.2, 69.4, 69.7, 69.6, 69.3, 69, 68.7, 68.4, 68.3, 68.1, 68.2]]], ['2,000 rpm', [0, 310, [21.7, 29, 36.7, 45.9, 52.1, 57.9, 63.2, 68, 71.9, 75.1, 78.1, 80.3, 82.3, 84, 85.3, 86.5, 87.7, 88.7, 89.6, 90.3, 90.9, 91.4, 91.7, 92, 92.3, 92.4, 92.4, 92.4, 92.5, 92.5, 92.7, 92.6]]], ['Still air', [0, 310, [21.7, 29, 38, 48, 56.9, 62.6, 68.9, 74.4, 79.4, 83.7, 87.6, 90.9, 93.4, 95.9, 98, 99.8, 101.4, 102.9, 104.4, 105.3, 106.4, 107.2, 108, 108.6, 109.3, 109.9, 110.3, 110.8, 111.1, 111.5, 111.8, 112.2]]]] } },
+        fig: { type: 'plot', cap: 'Temperature at the middle of the coils, with 1 A DC through the 30-turn coils.', x: [0, 310], xu: 's', xdp: 0, y: [0, 125], yu: '\u00b0C', mark: [0, 300], traces: [['3,000 rpm', [0, 310, [21.7, 29, 36.1, 42.3, 48, 51.8, 55.2, 58.1, 60.9, 63.1, 65.3, 66.7, 67.2, 67.7, 67.9, 67.9, 68.1, 68.4, 68.7, 68.8, 69, 69.2, 69.4, 69.7, 69.6, 69.3, 69, 68.7, 68.4, 68.3, 68.1, 68.2]]], ['2,000 rpm', [0, 310, [21.7, 29, 36.7, 45.9, 52.1, 57.9, 63.2, 68, 71.9, 75.1, 78.1, 80.3, 82.3, 84, 85.3, 86.5, 87.7, 88.7, 89.6, 90.3, 90.9, 91.4, 91.7, 92, 92.3, 92.4, 92.4, 92.4, 92.5, 92.5, 92.7, 92.6]]], ['Still air', [0, 310, [21.7, 29, 38, 48, 56.9, 62.6, 68.9, 74.4, 79.4, 83.7, 87.6, 90.9, 93.4, 95.9, 98, 99.8, 101.4, 102.9, 104.4, 105.3, 106.4, 107.2, 108, 108.6, 109.3, 109.9, 110.3, 110.8, 111.1, 111.5, 111.8, 112.2]]]] } },
       { h: 'The safety shield', p: [
         'If something came off the rotor, it would leave sideways, so the testbench runs inside a three-sided box of thin polycarbonate held together with angle brackets. The ends are open to avoid choking the airflow.',
         'Above 3,000 rpm, the whole testbench started to move, and the vibration shook the shield out of position. A shield that wobbles does not inspire confidence, and even at low speeds we would only stand along the axis of the testbench to minimize the risk of being hit by anything flying off.',
@@ -112,7 +112,7 @@ const STORIES = {
         'The cleaning procedures needed work, so I rewrote all of them and trained other employees and interns to follow the new ones. After these changes were made, the minimum pressure in the beamline dropped by two orders of magnitude.',
       ] },
       { h: 'Laser auto-alignment', p: [
-        'Laser beams wander as the optics and the room around them warm up and cool down. I calibrated and integrated a ThorLabs auto-aligner, a closed-loop system that measures where the beam is landing and corrects it. It was designed for use with CW lasers, but with some tuning, it held our pulsed beam within 10 microns of its target for 24 hours.',
+        'Laser beams wander as the optics and the room around them warm up and cool down. I calibrated and integrated a Thorlabs auto-aligner, a closed-loop system that measures where the beam is landing and corrects it. It was designed for use with CW lasers, but with some tuning, it held our pulsed beam within 10 microns of its target for 24 hours.',
       ] },
       { h: 'Networked irises', p: [
         'I programmed an Arduino to drive two servos on a pair of custom motorized irises, so that they could be adjusted from anywhere on the lab’s intranet instead of by hand at the laser table, saving time and lowering the risk of introducing contaminants to sensitive equipment.',
@@ -130,7 +130,7 @@ const STORIES = {
     facts: [['Role', 'RF/EM research scientist'], ['Dates', 'Jun 2025 to Apr 2026'], ['Methods', 'TRL, SOLT, and 2x-thru calibration; IEEE P370'], ['Tools', 'Python, Ansys HFSS, Keysight ADS, CST Studio Suite'], ['Devices', 'High-frequency substrates used as interconnects']],
     parts: [
       { h: 'Isolating the DUT', p: [
-        'Removing the fixture from a measurement is called de-embedding, and there are many standardized ways of doing it. They all depend on having the right calibration hardware at specific places in the signal chain. I implemented several of them in Python for multi-port measurements, including TRL, SOLT, and 2x-thru, following IEEE P370 standards.',
+        'Removing the fixtures from a measurement of a device under test (DUT) is called de-embedding, and there are many standardized ways of doing it. They all depend on having the right calibration hardware at specific places in the signal chain. I implemented several of them in Python for multi-port measurements, including TRL, SOLT, and 2x-thru, following IEEE P370 standards.',
       ] },
       { h: 'Calibration standard limits', one: true, p: [
         'For some of our devices, the necessary custom calibration hardware would have taken more than a year to get approved. For others, it couldn’t have been built at all. The temperature change exacerbated the issue, as a 50 Ω load standard is only 50 Ω in a specific temperature range, and several of the standard methods rely on the accuracy of that load’s impedance.',
@@ -157,7 +157,7 @@ const STORIES = {
         'With our four joints, we can change four parameters: where the edge of the blade goes in three dimensions, and what angle it approaches from. Finding the joint angles that get it there is an inverse kinematics problem, and for this arm it can be solved exactly rather than numerically.',
         'There are up to four solutions for any target. The base can face it or turn its back and lean over, and in each case the elbow can bend either way. The joints can only turn 90° in each direction, which eliminates at least two of the four options. The controller picks the remaining option closest to the current pose, so the elbow never flips over in the middle of a stroke.',
       ],
-        fig: { type: 'plot', cap: 'Servo angles over six pulls, solved by the same code controlling the model above.', x: [0, 54.5], xu: 's', y: [-90, 90], yu: '\u00b0', mark: [0, 8.4], traces: [['Elbow', t => ASRA.servo(t)[2]], ['Shoulder', t => ASRA.servo(t)[1]], ['Wrist', t => ASRA.servo(t)[3]], ['Base', t => ASRA.servo(t)[0]]] } },
+        fig: { type: 'plot', cap: 'Servo angles over six pulls, solved by the same code controlling the model above.', x: [0, 54.5], xu: 's', y: [-90, 60], yu: '\u00b0', mark: [0, 8.4], traces: [['Elbow', t => ASRA.servo(t)[2]], ['Shoulder', t => ASRA.servo(t)[1]], ['Wrist', t => ASRA.servo(t)[3]], ['Base', t => ASRA.servo(t)[0]]] } },
       { h: 'Singularities', p: [
         'There are two conditions in which the arm loses a direction of motion. One is when the elbow is completely straight, and the other is when the blade tip is on the base joint’s z-axis, where turning the base no longer moves the blade anywhere.',
         'The arm’s home position, with every link vertical, is one of these singular poses. It gets away with this by moving the joints directly whenever it leaves or returns home, instead of trying to make the blade follow a path. During the sweep itself it stays well clear of both.',
@@ -228,12 +228,12 @@ const STORIES = {
         fig: { type: 'photo', src: 'media/compex.jpg', cap: 'A COMPex excimer laser, sitting sideways on a dolly while I push it.', alt: 'A man pushing a large orange laser across a concrete floor' } },
       { h: 'Fixing it', p: [
         'I’ve repaired RF, optical, and mixed-signal systems, usually without much in the way of a service manual. After working out what a circuit is supposed to do, it’s mostly a matter of test equipment and a solder reflow station.',
-        'The problems with these devices are often deceptively simple. A single battery replacement has saved a DMM, a handheld GE PLC controller, and even a SunBlade 1500.',
+        'The problems with these devices are often deceptively simple. A single battery replacement has saved a DMM, a handheld GE FANUC PLC monitor, and even a Sun Blade 1500.',
       ] },
     ] },
 
   ucha: {
-    lead: 'Helping run a student housing cooperative with 400 members and 20 permanent employees by performing member outreach, negotiating employee contracts, and overseeing renovations by in-house repairmen and third-party contractors.',
+    lead: 'Helped run a student housing cooperative with 400 members and 20 permanent employees by performing member outreach, negotiating employee contracts, and overseeing renovations by in-house repairmen and third-party contractors.',
     facts: [['Role', 'Board member'], ['Term', 'Fall 2026 appointment'], ['Responsibilities', 'Renovations, safety, and contracts']],
     parts: [
       { h: 'Renovations', p: [
@@ -247,10 +247,10 @@ const STORIES = {
 
   surge: {
     lead: 'I worked as a CAD designer for a woodworking firm that designs and builds bespoke furniture and cabinetry. I owned the whole process from start to finish, taking measurements of the customer’s house, discussing their desired style and specifications, and creating the models and g-code used to cut and assemble everything in-house from raw materials.',
-    facts: [['Role', 'CAD designer'], ['Properties', 'Residential, commercial, and industrial'], ['Software', 'CabinetVision']],
+    facts: [['Role', 'CAD designer'], ['Properties', 'Residential, commercial, and industrial'], ['Software', 'Cabinet Vision, Vortek Spaces']],
     parts: [
       { h: 'A style for each customer', one: true, p: [
-        'I worked with customers directly and developed a design style to match each one’s taste. Some sent drawings and inspo images, while others provided verbal descriptions of what they wanted.',
+        'I worked with customers directly and developed a design style to match each one’s taste. Some sent drawings and inspiration images, while others provided verbal descriptions of what they wanted.',
         'One of the biggest challenges of this job was helping customers visualize the planned furniture as it would actually appear in real life. 3D models often accentuate minor asymmetries and distort visual scale due to their orthographic views not matching the way a human eye actually sees the world. Our clients wanted perfection, but that feeling of everything in a room being “just right” cannot be created through numerically optimizing dimensions on a screen. A measurably-symmetric room may feel asymmetric in person, and vice versa.',
         'I spoke personally with every client, building their trust in me while I improved my understanding of their tastes, so that when those qualitative compromises had to be decided, they knew my recommendations were made with intention and deep thought. I am happy to say that none regretted taking my advice when the final product was installed.',
       ] },

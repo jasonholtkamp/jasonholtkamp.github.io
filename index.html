@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-root="/">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jason Holtkamp, Mechanical &amp; Electrical Engineer</title>
 <meta name="description" content="Jason Holtkamp designs, builds, and tests hardware at the intersection of mechanical and electrical engineering: RF, optics, lasers, robotics, drones, and test equipment. Projects from UCLA, HRL Laboratories, Commonlands Optics, Lumitron Technologies, and UCSD.">
-<link rel="icon" href="favicon.ico?v=3" sizes="16x16 20x20 24x24 32x32 40x40 48x48">
-<link rel="icon" type="image/png" href="color-grid.png?v=3" sizes="192x192">
-<link rel="apple-touch-icon" href="color-grid.png?v=3">
+<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 20x20 24x24 32x32 40x40 48x48">
+<link rel="icon" type="image/png" href="/color-grid.png?v=3" sizes="192x192">
+<link rel="apple-touch-icon" href="/color-grid.png?v=3">
+<link rel="canonical" href="https://jasonholtkamp.com/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Jason Holtkamp">
 <meta property="og:url" content="https://jasonholtkamp.com/">
 <meta property="og:title" content="Jason Holtkamp, Mechanical &amp; Electrical Engineer">
 <meta property="og:description" content="Jason Holtkamp designs, builds, and tests hardware at the intersection of mechanical and electrical engineering: RF, optics, lasers, robotics, drones, and test equipment. Projects from UCLA, HRL Laboratories, Commonlands Optics, Lumitron Technologies, and UCSD.">
@@ -17,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Jason Holtkamp, Mechanical &amp; Electrical Engineer, over ten overlaid network analyzer traces">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfilePage", "@id": "https://jasonholtkamp.com/#page", "url": "https://jasonholtkamp.com/", "name": "Jason Holtkamp", "mainEntity": {"@type": "Person", "@id": "https://jasonholtkamp.com/#jason", "name": "Jason Holtkamp", "url": "https://jasonholtkamp.com/", "jobTitle": "Mechanical & Electrical Engineer", "sameAs": ["https://www.linkedin.com/in/jason-holtkamp/", "https://x.com/JasonHoltkamp"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of California San Diego"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "University of California, Los Angeles"}}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap">
 <style>
@@ -33,6 +36,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 @media(max-width:1080px){canvas{touch-action:pan-y}}
 h3{margin:0}.todo{opacity:.65;font-style:italic}.note{background:#c4122f;color:#fff!important;padding:9px 13px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* the opening screen: the link preview picture, moving */
+#hello{display:none}.hello #hello{display:grid}.hello body{overflow:hidden}
+#hello{position:fixed;inset:0;z-index:60;background:#000;overflow:auto;font:400 18px/1.5 Arial,Arimo,"Liberation Sans",Helvetica,sans-serif;color:#ececee;transition:opacity .35s}#hello.bye{opacity:0;pointer-events:none}
+#hello .hs{grid-area:1/1;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;--r:0%}#hello svg{position:absolute;inset:0;width:100%;height:100%}#hello path{fill:none;stroke-width:2.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}#hello .g{stroke:#33353a;stroke-width:1}
+@property --r{syntax:'<percentage>';inherits:true;initial-value:100%}@keyframes hello{from{--r:0%}to{--r:100%}}#hello .hs.go{--r:100%;animation:hello 1.7s linear}#hello .hl{clip-path:inset(0 calc(100% - var(--r)) 0 0)}#hello .hc{position:absolute;inset:0 auto 0 var(--r);width:2px;background:#fff}
+#hello .ht{grid-area:1/1;z-index:1;place-self:end start;margin:clamp(12px,5vh,56px) clamp(12px,4.5vw,64px);max-width:min(670px,calc(100% - 24px));background:#000;border:3px solid #6d7075;padding:clamp(20px,3.5vh,34px) clamp(20px,3vw,42px) clamp(22px,3.6vh,36px)}
+#hello h1{font-size:clamp(34px,5.2vw,74px);line-height:1;letter-spacing:-.01em;margin:0;color:#fff;font-weight:700;white-space:nowrap}#hello .tg{font-size:clamp(19px,2vw,28px);color:#d3d5d9;margin:12px 0 20px}#hello .tg~p{margin-top:14px}
+#hello .hk2{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}#hello .hk2>*{font-size:16px;line-height:1.2;padding:12px 18px;border-radius:4px;border:1px solid #54575c;background:linear-gradient(#fbfbfc,#c9ccd1);color:#111;text-decoration:none}#hello .hk2>:hover{background:#fff}#hello .hk2 a{background:#1d3557;color:#fff;border-color:#4a6694}#hello .hk2 a:hover{background:#2d4a75}#hello :focus-visible{outline:3px solid #6cc4ff;outline-offset:2px}
+@media(max-width:760px){#hello .ht{place-self:end stretch;max-width:none}#hello h1{font-size:clamp(28px,10.2vw,60px)}#hello .hk2>*{flex:1 1 auto;text-align:center}}
+/* the first sweep: the traces draw in one after another */
+#analyzer .region.first .t{animation:vsweep .9s linear both;animation-delay:calc(var(--i)*75ms)}
 /* scroll bars made like the site's keys. Phones and tablets keep their own; Firefox takes only the colors */
 @media(hover:hover) and (pointer:fine){
 ::-webkit-scrollbar{width:17px;height:17px}
@@ -60,10 +74,14 @@ h3{margin:0}.todo{opacity:.65;font-style:italic}.note{background:#c4122f;color:#
 ::-webkit-scrollbar-button:single-button:horizontal:increment:active{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.500 3L11 8l-4.500 5z' fill='%23111'/%3E%3C/svg%3E") center/13px no-repeat,linear-gradient(#d6e7fb,#9fc1e8)}
 @supports not selector(::-webkit-scrollbar){:root{scrollbar-color:#d3d5d9 #57595e}}}
 </style>
+<noscript><style>#hello{display:grid!important}#hello button{display:none}</style></noscript>
 </head>
 <body>
-<script>/* pick the version before anything is drawn */
-(() => { let h = location.hash.slice(1), v = h.split('/')[0]; if (v !== 'site' && v !== 'analyzer') { v = 'analyzer'; try { v = localStorage.getItem('version') || v; } catch {} } document.documentElement.className = v === 'site' ? 'plain' : ''; })();</script>
+<script>/* pick the version before anything is drawn, and whether this visitor gets the opening screen */
+(() => { const e = document.documentElement, h = location.hash.slice(1), v = h.split('/')[0], got = k => { try { return localStorage.getItem(k); } catch {} }, site = e.dataset.root && /^\/projects\b/.test(location.pathname), front = !site && v !== 'site' && v !== 'analyzer', open = front && (v === 'welcome' || !got('welcomed') || !!history.state?.welcome);
+  e.className = open ? 'hello' : site || v === 'site' || front && got('version') === 'site' ? 'plain' : ''; })();</script>
+<section id="hello" aria-label="Welcome"><div class="hs"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 10H100M10 0V100M0 20H100M20 0V100M0 30H100M30 0V100M0 40H100M40 0V100M0 50H100M50 0V100M0 60H100M60 0V100M0 70H100M70 0V100M0 80H100M80 0V100M0 90H100M90 0V100"/></svg><svg class="hl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><i class="hc"></i></div>
+<div class="ht"><h1>Jason Holtkamp</h1><p class="tg">Mechanical &amp; Electrical Engineer</p><p>I study the intersection of mechanical and electrical engineering: RF, optics, lasers, robotics, drones, and test equipment.</p><p>Every trace represents a project.</p><div class="hk2"><button>Explore the analyzer</button><a href="/projects/">View as a regular website</a></div></div></section>
 <style>
 #analyzer{background:#6f7277;color:#111;font:400 14px/1.35 Arial,Arimo,"Liberation Sans",Helvetica,sans-serif}
 #analyzer .vna{position:relative;height:100%;min-height:600px;display:grid;grid-template:38px minmax(0,1fr) auto auto/minmax(0,1fr) 232px 126px;grid-template-areas:"bar sk hk" "reg sk hk" "tab tab tab" "sta sta sta"}
@@ -155,13 +173,13 @@ h3{margin:0}.todo{opacity:.65;font-style:italic}.note{background:#c4122f;color:#
 @media(max-width:760px){#analyzer .vna{height:auto;grid-template:auto auto auto auto auto/minmax(0,1fr);grid-template-areas:"bar" "sk" "tab" "reg" "sta"}#analyzer .top{flex-wrap:wrap;padding:8px 10px}#analyzer .top .alt{margin-left:auto;line-height:38px}#analyzer .entry{margin:0;flex:1 1 100%}#analyzer .entry b{flex:1}#analyzer .sk{display:block;border:0}#analyzer .sk h2,#analyzer .keys,#analyzer .stabs{display:none}#analyzer .region{overflow:visible}#analyzer .v-grid,#analyzer .v-grid.few{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}#analyzer .quick button{flex:1 0 22%}#analyzer .sheets{padding:5px 6px;border-top:0}#analyzer .sheets button{padding:9px 11px}#analyzer .calcb{width:38px;height:32px}#analyzer .entry{height:40px}:is(#analyzer,#plain) .f-model .tx{grid-template-columns:minmax(0,1fr);padding:24px 18px}:is(#analyzer,#plain) .model .st{display:none}:is(#analyzer,#plain) .mrow{position:static;margin-bottom:4px}:is(#analyzer,#plain) .mrow button{flex:1;text-align:center;padding:10px 4px}:is(#analyzer,#plain) .model .pl{margin:0}:is(#analyzer,#plain) .rd3{position:static;order:3;justify-items:start;font-size:14px;margin-top:4px}:is(#analyzer,#plain) .model .sx{order:4}@media(max-width:760px){:is(#analyzer,#plain) .model .sx{white-space:normal;flex-wrap:wrap}}:is(#analyzer,#plain) .f-model .tx p+p{margin-top:12px}:is(#analyzer,#plain) .tx,#analyzer .wh{padding:24px 18px}#analyzer .v-boot{min-height:300px}#analyzer .msg{flex:1 1 100%;order:3}#analyzer .v-overlay{grid-template-rows:760px}#analyzer .v-matrix{overflow:auto}#analyzer .mg{grid-template-columns:176px repeat(16,26px)}#analyzer .rep{padding:16px}:is(#analyzer,#plain) .st{font-size:12.500px}}
 </style>
 <section class="concept" id="analyzer">
-<a class="alt skip" href="#site">Skip to the regular website</a>
+<a class="alt skip" href="/projects/">Skip to the regular website</a>
 <div class="vna">
-<div class="top"><div class="tools"><button data-do="undo" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 3L3 7l4 4M3 7h8a5 5 0 0 1 0 10H8"/></svg></button><button data-do="redo" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 3l4 4-4 4M17 7H9a5 5 0 0 0 0 10h3"/></svg></button></div><h1>Jason Holtkamp</h1><span>Mechanical &amp; Electrical Engineer</span><a class="alt" href="#site">Regular website</a><div class="entry">Active <b></b><button class="calcb" data-do="calc" aria-label="Calculator" aria-pressed="false" title="Calculator"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h16v4H1zM1 7h4v2.600H1zM7 7h4v2.600H7zM13 7h4v2.600h-4zM1 11h4v2.600H1zM7 11h4v2.600H7zM13 11h4v2.600h-4zM1 15h4v2.600H1zM7 15h4v2.600H7zM13 15h4v2.600h-4z"/></svg></button></div></div>
+<div class="top"><div class="tools"><button data-do="undo" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 3L3 7l4 4M3 7h8a5 5 0 0 1 0 10H8"/></svg></button><button data-do="redo" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 3l4 4-4 4M17 7H9a5 5 0 0 0 0 10h3"/></svg></button></div><h1>Jason Holtkamp</h1><span>Mechanical &amp; Electrical Engineer</span><a class="alt" href="/projects/">Regular website</a><div class="entry">Active <b></b><button class="calcb" data-do="calc" aria-label="Calculator" aria-pressed="false" title="Calculator"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h16v4H1zM1 7h4v2.600H1zM7 7h4v2.600H7zM13 7h4v2.600h-4zM1 11h4v2.600H1zM7 11h4v2.600H7zM13 11h4v2.600h-4zM1 15h4v2.600H1zM7 15h4v2.600H7zM13 15h4v2.600h-4z"/></svg></button></div></div>
 <div class="region" aria-live="polite"></div>
 <div class="sheets"></div>
 <div class="sk"><h2></h2><div class="keys"></div><div class="stabs"></div><div class="quick"><button data-do="logm">LogM</button><button data-do="smith">Smith</button><button data-do="cal">Correction</button><button data-do="avg">Averaging</button><button data-do="hold">Hold</button><button data-do="preset">Preset</button><button data-do="about">About Jason</button><button data-do="site">About this site</button></div></div>
-<div class="hk"><h2>Hardkeys</h2><p>Instrument</p><div><button data-do="prev">Prev</button><button data-do="next">Next</button><button data-m="trace">Trace</button><button data-m="display">Display</button></div><p>Response</p><div><button data-m="meas">Meas</button><button data-m="format">Format</button><button data-m="marker">Marker</button><button data-m="cal">Cal</button><button data-m="avg">Avg BW</button><button data-m="trigger">Trigger</button></div><p>Utility</p><div><button data-m="system">System</button><button data-do="about">About</button><button data-m="preset">Preset</button><button data-do="undo">Undo</button></div><a class="alt" href="#site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"/></svg>View as a regular website</a></div>
+<div class="hk"><h2>Hardkeys</h2><p>Instrument</p><div><button data-do="prev">Prev</button><button data-do="next">Next</button><button data-m="trace">Trace</button><button data-m="display">Display</button></div><p>Response</p><div><button data-m="meas">Meas</button><button data-m="format">Format</button><button data-m="marker">Marker</button><button data-m="cal">Cal</button><button data-m="avg">Avg BW</button><button data-m="trigger">Trigger</button></div><p>Utility</p><div><button data-m="system">System</button><button data-do="about">About</button><button data-m="preset">Preset</button><button data-do="undo">Undo</button></div><a class="alt" href="/projects/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"/></svg>View as a regular website</a></div>
 <div class="status"><div class="boxes"></div><span class="msg" role="status">Select a trace to open its project. Color traces have a full write-up, while gray traces just have a short note.</span><span>LCL</span></div>
 </div>
 </section>
@@ -171,7 +189,7 @@ h3{margin:0}.todo{opacity:.65;font-style:italic}.note{background:#c4122f;color:#
 .plain,.plain body{height:auto}.plain{scroll-padding-top:58px}.plain body{display:block;overflow:visible;background:#6f7277}
 #plain{max-width:1720px;margin:auto;background:#3b3d41;color:#ececee;font:400 17px/1.5 Arial,Arimo,"Liberation Sans",Helvetica,sans-serif}
 #plain main{display:grid;gap:3px;padding:3px}#plain .win{padding:18px 20px}#plain a{color:inherit}
-#plain h1,#plain h3,#plain strong{color:#fff;font-weight:700;text-wrap:balance}#plain h1{outline:0}
+#plain h1,#plain h3,#plain strong{color:#fff;font-weight:700;text-wrap:balance}#plain h1{outline:0}#plain .nb{white-space:nowrap}
 #plain .key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 15px;border:1px solid #54575c;border-radius:4px;background:linear-gradient(#fbfbfc,#c9ccd1);color:#111;font-size:15px;line-height:1.15;text-decoration:none;text-align:center;white-space:nowrap}
 #plain .key:hover{background:#fff}#plain .key[aria-pressed=true],#plain .key[aria-current]{background:linear-gradient(#d6e7fb,#9fc1e8)}#plain .key i{width:10px;height:10px;border-radius:50%;border:1.5px solid #6b6e73;background:#fff}#plain .key[aria-pressed=true] i{background:#137a3b;border-color:#0b5227}
 #plain .off{background:#7d8085;color:#fff;flex-direction:column;gap:1px;cursor:default}#plain .off:hover{background:#7d8085}#plain .off small{font-size:13px;font-style:italic}
@@ -197,15 +215,20 @@ h3{margin:0}.todo{opacity:.65;font-style:italic}.note{background:#c4122f;color:#
 @media(max-width:700px){#plain .tiles .pj{grid-column:1/-1}#plain .brand{font-size:18px}#plain .bar{padding-left:12px}#plain .bar nav .key{font-size:14px;letter-spacing:-.01em}#plain .swap{font-size:14px;padding:9px 11px}#plain .hi{padding-block:30px}#plain .model{height:460px}#plain .nx{grid-template-columns:1fr}#plain .foot a{padding:9px 11px}#plain .foot span{margin-left:0}#plain .find .key{min-height:42px}}
 </style>
 <div id="plain" hidden></div>
-<script src="projects.js"></script><script src="circuits.js"></script><script src="view.js"></script><script src="models.js"></script><script src="curves.js"></script>
-<script src="stories.js"></script><script src="writeup.js"></script><script src="analyzer.js"></script><script src="plain.js"></script>
+<script src="/projects.js?v=366886dd"></script><script src="/circuits.js?v=bd792d60"></script><script src="/view.js?v=9b85dcc8"></script><script src="/models.js?v=5c3a1693"></script><script src="/curves.js?v=ee92e6a3"></script>
+<script src="/stories.js?v=c8fcaf11"></script><script src="/writeup.js?v=b6db5842"></script><script src="/analyzer.js?v=5538f7bf"></script><script src="/plain.js?v=78b56a94"></script><script src="/hello.js?v=1a4456a2"></script>
 <script>
 // Two versions, one address bar. The last version someone used opens next time, unless the link they followed names one.
-{ const made = {}, saved = () => { try { return localStorage.getItem('version'); } catch {} }, keep = v => { try { localStorage.setItem('version', v); } catch {} };
-  const go = () => { let [v, ...rest] = ROUTE.path.split('/'); const named = v === 'site' || v === 'analyzer'; if (!named) { v = saved() === 'site' ? 'site' : 'analyzer'; rest = []; } else keep(v);
-    const plain = v === 'site'; document.documentElement.classList.toggle('plain', plain); document.getElementById('analyzer').hidden = plain; document.getElementById('plain').hidden = !plain;
-    if (plain) { made.analyzer?.run(false); (made.plain ||= startPlain()).show(rest); made.plain.run(true); } else { made.plain?.run(false); if (made.analyzer) made.analyzer.show(rest); else made.analyzer = startAnalyzer(rest); made.analyzer.run(true); } };
-  addEventListener('popstate', go); addEventListener('hashchange', go); go(); }
+{ const made = {}, page = document.documentElement, get = k => { try { return localStorage.getItem(k); } catch {} }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const go = again => { let [v, ...rest] = ROUTE.path.split('/'); const named = v === 'site' || v === 'analyzer', opening = !named && (v === 'welcome' || !get('welcomed') || !!history.state?.welcome);
+    if (named) keep('version', v); else { v = !opening && get('version') === 'site' ? 'site' : 'analyzer'; rest = []; }
+    const plain = v === 'site', tidy = opening ? ROUTE.href('').replace(/#$/, '') || location.pathname : plain && ROOT && location.pathname[1] !== 'p' ? ROUTE.href(['site', ...rest].join('/')) : ''; if (tidy) try { history.replaceState(history.state, '', tidy); } catch {} // older links to /#site/… move to the page's own address
+    const canon = ROOT && document.querySelector('[rel=canonical]'); if (canon) canon.href = new URL(location.pathname + (plain ? '' : location.hash), canon.href).href; // phones share this address
+    page.classList.toggle('plain', plain); document.getElementById('analyzer').hidden = plain; document.getElementById('plain').hidden = !plain;
+    if (plain) { HELLO.close(true); made.analyzer?.run(false); (made.plain ||= startPlain()).show(rest, again === true); made.plain.run(true); } else { made.plain?.run(false); if (made.analyzer) made.analyzer.show(rest); else made.analyzer = startAnalyzer(rest); made.analyzer.run(!opening);
+      if (opening) HELLO.open(() => { keep('welcomed', 1); keep('version', 'analyzer'); made.analyzer.run(true); }, () => keep('welcomed', 1)); else HELLO.close(true); } };
+  ROUTE.go = go; addEventListener('popstate', go); addEventListener('hashchange', go); go();
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; const to = ROUTE.read(new URL(a.href)); if (to === null) return; e.preventDefault(); ROUTE.open(to || 'analyzer'); }); }
 </script>
 </body>
 </html>

@@ -70,7 +70,7 @@ PROJECTS.forEach((p, i) => { p.no = i + 1; });
 EVERY.forEach(p => { p.slug = slug(p.name); [p.title, p.plain] = PLAIN[p.key]; });
 const FULL = PROJECTS.filter(p => p.full), NOTES = PROJECTS.filter(p => !p.full);
 const ABOUT = { key: 'about', name: 'Jason Holtkamp', org: 'Mechanical & Electrical Engineer',
-  text: 'I study the intersection of mechanical and electrical engineering: RF, optics, motors, test rigs, robotics, and drones. I most recently worked on the HRL Laboratories quantum program as an RF/EM research scientist. Now, I’m working toward dual master’s degrees at UCLA while developing a free-space optical communication system for drone swarms.',
+  text: 'I study the intersection of mechanical and electrical engineering: RF, optics, lasers, robotics, drones, and test equipment. I previously worked on the HRL Laboratories quantum program as an RF/EM research scientist. Now, I’m working toward dual master’s degrees at UCLA while developing a free-space optical communication system for drone swarms.',
   points: ['M.S. Mechanical Engineering and M.S. Electrical Engineering, UCLA, expected June 2028', 'B.S. Mechanical Engineering, UC San Diego, June 2025, cum laude'],
   links: [['LinkedIn', 'https://www.linkedin.com/in/jason-holtkamp/'], ['X / Twitter', 'https://x.com/JasonHoltkamp']] }; // an empty address shows as a placeholder
 // trace colors: one for each full write-up, so a project keeps its color wherever it sits in the order; gray for the short notes
@@ -87,6 +87,15 @@ const related = (p, n = 4) => PROJECTS.filter(q => q !== p).map(q => [q, bond(p,
 const out = (n, u, c = '') => `<a${c} href="${u}" target="_blank" rel="me noopener">${n}</a>`; // a link that leaves the site
 const contact = () => `<ul class="links">${ABOUT.links.map(([n, u]) => `<li>${u ? out(n, u) : `<span class="todo">${n}, to be added</span>`}</li>`).join('')}</ul>`;
 
-// Addresses. Every view has one, so links can be shared and the Back button works. #site is the regular website, #analyzer the instrument.
-const ROUTE = { get path() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } },
-  set(path) { const h = '#' + path; if (location.hash === h) return; try { history[location.hash ? 'pushState' : 'replaceState'](null, '', h); } catch { location.hash = h; } } };
+// Addresses. Every view has one, so links can be shared and the Back button works.
+// On the live site the page names its root folder (data-root) and the regular website has real addresses: /projects/ and /projects/<project>/.
+// The analyzer's views come after a #: /#analyzer/<project>. In a copy served from anywhere else, the regular website uses # too: #site/<project>.
+const ROOT = document.documentElement.dataset.root || '', asset = f => ROOT + f;
+const ROUTE = {
+  read(u) { let h = ''; try { h = decodeURIComponent(u.hash.slice(1)); } catch {} // an address as 'site/…', 'analyzer/…', '' for the front door, or null for anywhere else
+    if (u.origin !== location.origin) return null; if (!ROOT) return u.pathname === location.pathname && /^(site|analyzer|welcome)\b|^$/.test(h) ? h : null;
+    const m = u.pathname.match(/^\/projects(?:\/([a-z0-9-]+))?\/?(?:index\.html)?$/); return m ? 'site' + (m[1] ? '/' + m[1] : h ? '/' + h : '') : /^\/(index\.html)?$/.test(u.pathname) ? h : null; },
+  get path() { return this.read(location) || ''; },
+  href(path) { const [v, what] = path.split('/'); return !ROOT ? '#' + path : v !== 'site' ? '/#' + path : !what ? '/projects/' : EVERY.some(p => p.full && p.slug === what) ? `/projects/${what}/` : '/projects/#' + what; },
+  set(path) { const to = this.href(path), at = this.path; if (at === path || !at && path === 'analyzer') return; try { history.pushState(null, '', to); } catch { location.hash = '#' + path; } },
+  open(path) { const again = this.path === path; if (!again) this.set(path); this.go(again); }, go() {} };
