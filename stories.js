@@ -127,14 +127,14 @@ const STORIES = {
 
   hrl: {
     lead: 'The quantum program at HRL had a lot of exotic RF components that needed to be measured at cryogenic temperatures. A network analyzer won’t fit (or work) in the cryostat, so there is always a long chain of cables and fixtures between it and the part you care about. My job was mostly to remove everything in that chain from the measurement and to compare what was left with simulations.',
-    facts: [['Role', 'RF/EM research scientist'], ['Dates', 'Jun 2025 to Apr 2026'], ['Methods', 'TRL, SOLT, and 2x-thru calibration; IEEE P370'], ['Tools', 'Python, Ansys HFSS, ADS, CST Studio Suite'], ['Devices', 'High-frequency substrates used as interconnects']],
+    facts: [['Role', 'RF/EM research scientist'], ['Dates', 'Jun 2025 to Apr 2026'], ['Methods', 'TRL, SOLT, and 2x-thru calibration; IEEE P370'], ['Tools', 'Python, Ansys HFSS, Keysight ADS, CST Studio Suite'], ['Devices', 'High-frequency substrates used as interconnects']],
     parts: [
       { h: 'Isolating the DUT', p: [
         'Removing the fixtures from a measurement of a device under test (DUT) is called de-embedding, and there are many standardized ways of doing it. They all depend on having the right calibration hardware at specific places in the signal chain. I implemented several of them in Python for multi-port measurements, including TRL, SOLT, and 2x-thru, following IEEE P370 standards.',
       ] },
       { h: 'Calibration standard limits', one: true, p: [
         'For some of our devices, the necessary custom calibration hardware would have taken more than a year to get approved. For others, it couldn’t have been built at all. The temperature change exacerbated the issue, as a 50 Ω load standard is only 50 Ω in a specific temperature range, and several of the standard methods rely on the accuracy of that load’s impedance.',
-        'For one device with an unusual topology, I developed a new de-embedding algorithm that improved our de-embedded measurements without the standards that were hardest to make, including the load. I derived the math, wrote it in Python, and checked it with ADS simulations and some simple hardware tests.',
+        'For one device with an unusual topology, I developed a new de-embedding algorithm that improved our de-embedded measurements without the standards that were hardest to make, including the load. I derived the math, wrote it in Python, and checked it with Keysight ADS simulations and some simple hardware tests.',
       ] },
       { h: 'Verifying circuit parameters', p: [
         'I also worked on data-fitting code that determines the necessary lumped-element-circuit values to recreate a given S-parameter curve. To apply to the largest number of possible DUTs without too many unique user inputs, this required global optimization and some basic machine learning algorithms. This allowed us to see how the parameters of components changed with temperature, bringing us one step closer to accurate models of our devices in their intended operating environment.',
