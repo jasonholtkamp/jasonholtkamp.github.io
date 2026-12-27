@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found, Jason Holtkamp</title>
+<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 20x20 24x24 32x32 40x40 48x48">
+<link rel="icon" type="image/png" href="/color-grid.png?v=3" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap">
+<style>
+/* the welcome screen's layout. GitHub Pages shows this file for any address that doesn't exist, so every link here is a full one */
+*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;min-height:100dvh;background:#000;color:#ececee;font:400 18px/1.5 Arial,Arimo,"Liberation Sans",Helvetica,sans-serif;display:grid;overflow-x:hidden}
+h1,p{margin:0}.plot{grid-area:1/1;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}svg{position:absolute;inset:0;width:100%;height:100%}path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke:#33353a}.t{stroke:#ffff3c;stroke-width:2.4}
+.m{position:absolute;color:#ffff3c;font-size:18px;line-height:1;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:3px;padding-bottom:3px}.m::after{content:"";border:7px solid transparent;border-top:10px solid currentColor;border-bottom:0}
+.box{grid-area:1/1;z-index:1;place-self:end start;margin:clamp(12px,5vh,56px) clamp(12px,4.5vw,64px);max-width:min(560px,calc(100% - 24px));background:#000;border:3px solid #6d7075;padding:clamp(20px,3.5vh,34px) clamp(20px,3vw,42px) clamp(22px,3.6vh,36px)}
+h1{font-size:clamp(48px,6vw,84px);line-height:1;color:#fff;font-weight:700}.tg{font-size:clamp(19px,2vw,28px);color:#d3d5d9;margin:10px 0 18px}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.keys a{font-size:16px;line-height:1.2;padding:12px 18px;border-radius:4px;border:1px solid #54575c;background:linear-gradient(#fbfbfc,#c9ccd1);color:#111;text-decoration:none}.keys a:hover{background:#fff}.keys a+a{background:#1d3557;color:#fff;border-color:#4a6694}.keys a+a:hover{background:#2d4a75}:focus-visible{outline:3px solid #6cc4ff;outline-offset:2px}
+@media(max-width:760px) and (orientation:portrait){body{grid-template-rows:minmax(150px,1fr) auto}.plot{position:relative;height:auto}.box{grid-area:2/1;place-self:stretch;margin:12px;max-width:none}.keys a{flex:1 1 auto;text-align:center}}
+</style>
+</head>
+<body>
+<div class="plot" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 10H100M10 0V100M0 20H100M20 0V100M0 30H100M30 0V100M0 40H100M40 0V100M0 50H100M50 0V100M0 60H100M60 0V100M0 70H100M70 0V100M0 80H100M80 0V100M0 90H100M90 0V100"/><path class="t"/></svg><span class="m">1</span></div>
+<main class="box"><h1>404</h1><p class="tg">Signal lost</p><p>There’s no page at this address. It may have moved, or the link may have a typo.</p><div class="keys"><a href="/#analyzer">Explore the analyzer</a><a href="/projects/">View as a regular website</a></div></main>
+<script>
+// a steady trace that drops into the noise just past the box, wherever the box ends
+{ const $ = s => document.querySelector(s), trace = $('.t'), still = matchMedia('(prefers-reduced-motion: reduce)'), rnd = () => Math.random() + Math.random() + Math.random() - 1.5; let X = 61, last = -99;
+  const y = (x, n) => x < X - 6 ? 14 + n * .25 : x < X ? 14 + 66 * ((x - X + 6) / 6) ** 2.2 + n * .4 : 80 + n * 5;
+  const fit = () => { const b = $('.box').getBoundingClientRect(), p = $('.plot').getBoundingClientRect(); X = b.top >= p.bottom - 20 ? 58 : Math.min(84, Math.max(61, b.right / p.width * 100 + 8)); const m = $('.m').style; m.left = X - 4.4 + '%'; m.top = y(X - 4.4, 0) + '%'; };
+  const draw = now => { if (!still.matches) requestAnimationFrame(draw); if (now - last < 90) return; last = now; let a = 0, d = ''; for (let i = 0; i <= 500; i++) { a = a * .35 + rnd() * .9; d += (i ? 'L' : 'M') + i / 5 + ' ' + y(i / 5, a).toFixed(2); } trace.setAttribute('d', d); };
+  fit(); addEventListener('resize', () => { fit(); if (still.matches) { last = -99; draw(0); } }); requestAnimationFrame(draw); }
+</script>
+</body>
+</html>

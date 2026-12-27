@@ -25,7 +25,7 @@ const PROJECTS = [
   { key: 'lab', name: 'Lab electronics repair', short: 'Lab electronics', org: 'Independent', from: m(2022, 2), to: NOW, when: 'Since Feb 2022', full: true, tags: { test: 1, rf: .7, opt: .5, pcb: .5 },
     text: 'High-end laboratory equipment, acquired from universities and surplus auctions, salvaged and put to use.' },
   { key: 'ucha', name: 'UCHA Board of Directors', short: 'UCHA Board', org: 'University Cooperative Housing Association', from: m(2026, 9), to: m(2026, 12), full: true, tags: { lead: 1 },
-    text: 'Helping run a student housing cooperative with 400 members and 20 permanent employees.' },
+    text: 'Helped run a student housing cooperative with 400 members and 20 permanent employees.' },
   { key: 'surge', name: 'Custom furniture and cabinetry design', short: 'Furniture design', org: 'Surge Custom Woodworks', from: m(2026, 7), to: m(2026, 9), full: true, tags: { mech: 1 },
     text: 'Designed furniture and cabinets for people’s homes: measured the house, worked out a style with each customer, and created the models the shop used to cut and assemble everything in-house.' },
   { key: 'av', name: 'Live sound and lighting', short: 'Live sound', org: 'UC San Diego', from: m(2023, 4), to: m(2025, 6), full: false, tags: { test: .5, lead: .3 },
@@ -55,7 +55,7 @@ const PLAIN = {
   mae3: ['Robot arm for a design competition', 'A robot arm with a clawed gripper, built by a team of three for an undergraduate design competition.'],
   drone: ['Laser communications for drone swarms', 'An FSO communication platform that steers its own beam, creating a jamming-resistant, high-bitrate link between drones.'],
   lab: ['Lab electronics repair', 'High-end laboratory equipment, acquired from universities and surplus auctions, salvaged and put to use.'],
-  ucha: ['Board member, student housing co-op', 'Helping run a student housing cooperative with 400 members and 20 permanent employees.'],
+  ucha: ['Board member, student housing co-op', 'Helped run a student housing cooperative with 400 members and 20 permanent employees.'],
   surge: ['Custom furniture and cabinetry design', 'Designed furniture and cabinets for people’s homes: measured the house, worked out a style with each customer, and created the models the shop used to cut and assemble everything in-house.'],
   photonics: ['Integrated photonics lab', 'Built a measurement workflow for thin films on semiconductor devices, and helped test lithium niobate waveguide chips.'],
   clock: ['Restoring a campus clock tower', 'Led five engineering students replacing faulty parts in the Jacobs Hall clock tower, and coordinated funding and personnel with multiple university departments.'],
@@ -64,7 +64,7 @@ const PLAIN = {
   tuas: ['Wings for an unmanned aircraft', 'Cut foam molds and laid up composite parts, from small control surfaces to six-foot wings.'],
   c6: ['Product design for C6 Systems', 'A year of electromechanical product design for consulting clients, including a motorized, waterproof stand for an ophthalmic microscope that carries a 50 lb microscope head and the weight of a person’s head.'],
 };
-const GROUPS = [['work', 'Work', ['hrl', 'lumitron', 'lens', 'surge', 'photonics', 'c6']], ['projects', 'Projects', ['drone', 'statorEM', 'statorMech', 'sweeper', 'mae3', 'lab', 'cart', 'tuas']], ['leadership', 'Leadership', ['ucha', 'clock', 'av']]];
+const GROUPS = [['work', 'Work', ['hrl', 'lens', 'lumitron', 'surge', 'photonics', 'c6', 'av']], ['projects', 'Projects', ['drone', 'statorEM', 'statorMech', 'sweeper', 'mae3', 'lab', 'cart', 'tuas']], ['leadership', 'Leadership', ['ucha', 'clock']]];
 const slug = s => s.toLowerCase().replace(/[\u2018\u2019\u201c\u201d']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 PROJECTS.forEach((p, i) => { p.no = i + 1; });
 EVERY.forEach(p => { p.slug = slug(p.name); [p.title, p.plain] = PLAIN[p.key]; });
@@ -97,5 +97,6 @@ const ROUTE = {
     const m = u.pathname.match(/^\/projects(?:\/([a-z0-9-]+))?\/?(?:index\.html)?$/); return m ? 'site' + (m[1] ? '/' + m[1] : h ? '/' + h : '') : /^\/(index\.html)?$/.test(u.pathname) ? h : null; },
   get path() { return this.read(location) || ''; },
   href(path) { const [v, what] = path.split('/'); return !ROOT ? '#' + path : v !== 'site' ? '/#' + path : !what ? '/projects/' : EVERY.some(p => p.full && p.slug === what) ? `/projects/${what}/` : '/projects/#' + what; },
-  set(path) { const to = this.href(path), at = this.path; if (at === path || !at && path === 'analyzer') return; try { history.pushState(null, '', to); } catch { location.hash = '#' + path; } },
-  open(path) { const again = this.path === path; if (!again) this.set(path); this.go(again); }, go() {} };
+  push(path) { if (this.path !== path) try { history.pushState(null, '', this.href(path)); } catch { location.hash = '#' + path; } },
+  set(path) { if (this.path || path !== 'analyzer') this.push(path); }, // the analyzer waits behind the welcome screen without claiming the bare address
+  open(path) { const again = this.path === path; this.push(path); this.go(again); }, go() {} };
