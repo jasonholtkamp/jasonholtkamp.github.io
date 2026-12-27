@@ -64,13 +64,13 @@ const PLAIN = {
   tuas: ['Wings for an unmanned aircraft', 'Cut foam molds and laid up composite parts, from small control surfaces to six-foot wings.'],
   c6: ['Product design for C6 Systems', 'A year of electromechanical product design for consulting clients, including a motorized, waterproof stand for an ophthalmic microscope that carries a 50 lb microscope head and the weight of a person’s head.'],
 };
-const GROUPS = [['work', 'Work', ['hrl', 'lens', 'lumitron', 'surge', 'photonics', 'c6', 'av']], ['projects', 'Projects', ['drone', 'statorEM', 'statorMech', 'sweeper', 'mae3', 'lab', 'cart', 'tuas']], ['leadership', 'Leadership', ['ucha', 'clock']]];
+const GROUPS = [['work', 'Work', ['hrl', 'lens', 'lumitron', 'surge', 'av', 'photonics', 'c6']], ['projects', 'Projects', ['drone', 'statorEM', 'statorMech', 'sweeper', 'mae3', 'lab', 'cart', 'tuas']], ['leadership', 'Leadership', ['ucha', 'clock']]];
 const slug = s => s.toLowerCase().replace(/[\u2018\u2019\u201c\u201d']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 PROJECTS.forEach((p, i) => { p.no = i + 1; });
 EVERY.forEach(p => { p.slug = slug(p.name); [p.title, p.plain] = PLAIN[p.key]; });
 const FULL = PROJECTS.filter(p => p.full), NOTES = PROJECTS.filter(p => !p.full);
 const ABOUT = { key: 'about', name: 'Jason Holtkamp', org: 'Mechanical & Electrical Engineer',
-  text: 'I study the intersection of mechanical and electrical engineering: RF, optics, lasers, robotics, drones, and test equipment. I previously worked on the HRL Laboratories quantum program as an RF/EM research scientist. Now, I’m working toward dual master’s degrees at UCLA while developing a free-space optical communication system for drone swarms.',
+  text: 'I study the intersection of mechanical and electrical engineering: RF, optics, lasers, robotics, drones, and test equipment. I previously worked on the HRL quantum program as an RF/EM research scientist. Now, I’m working toward dual master’s degrees at UCLA while developing a free-space optical communication system for drone swarms.',
   points: ['M.S. Mechanical Engineering and M.S. Electrical Engineering, UCLA, expected June 2028', 'B.S. Mechanical Engineering, UC San Diego, June 2025, cum laude'],
   links: [['LinkedIn', 'https://www.linkedin.com/in/jason-holtkamp/'], ['X / Twitter', 'https://x.com/JasonHoltkamp']] }; // an empty address shows as a placeholder
 // trace colors: one for each full write-up, so a project keeps its color wherever it sits in the order; gray for the short notes
