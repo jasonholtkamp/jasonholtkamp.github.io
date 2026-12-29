@@ -3,7 +3,7 @@
 const storyOf = p => STORIES[p.key];
 
 // --- the 3D window. Each one keeps its own canvas and moves into whichever write-up is open.
-// A model file is { s: units per mm, parts: [{ g: group, v: vertices, i: triangles, e: true CAD edges }] }, y up.
+// A model file is { s: units per mm, parts: [{ g: group, v: vertices, i: triangles, e: true CAD edges }] }, y up. A part can have its own color for Solid (c). A part built in several colors is there twice: whole for the other views (solid: 0), and in pieces for Solid (solid: 1).
 // spread slides groups apart along one axis (Explode). move turns groups about real joints: joints lists them from the base out, pose(t) gives their angles.
 const modelWindow = () => {
   let el, v, ink, scene, root, items = [], cfg = { marks: [] }, src, wires, vec, mode = 'lines', out = 0, goal = 0, spin = false, going = false, mt = 0, hot = -1, last = 0, seen = true, onstate = () => {};
@@ -22,9 +22,9 @@ const modelWindow = () => {
     const wait = el.querySelector('.wait'); wait.hidden = false; const d = await (await fetch(asset(f.src))).json(); if (src !== f.src) return; const k = 1 / d.s; wires = new THREE.LineBasicMaterial({ color, transparent: true, opacity: f.xray || .42, depthTest: false });
     root = new THREE.Group(); items = d.parts.sort((a, b) => a.g < b.g ? -1 : a.g > b.g ? 1 : 0).map(r => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(r.v.map(x => x * k)), 3)); g.setIndex(r.i); const mesh = new THREE.Mesh(crease(g, 26)), pts = [];
       for (const e of r.e) for (let i = 0; i + 5 < e.length; i += 3) pts.push(e[i] * k, e[i + 1] * k, e[i + 2] * k, e[i + 3] * k, e[i + 4] * k, e[i + 5] * k);
-      const w = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3)), wires); w.visible = false; const h = new THREE.Group(); h.matrixAutoUpdate = false; h.add(mesh, w); root.add(h); return { n: r.g, c: r.c, h, mesh, w }; });
+      const w = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3)), wires); w.visible = false; const h = new THREE.Group(); h.matrixAutoUpdate = false; h.add(mesh, w); root.add(h); return { n: r.g, c: r.c, solid: r.solid, h, mesh, w }; });
     new THREE.Box3().setFromObject(root).getCenter(v.target); outline(); v.before = frame; fit = 0;
-    ink = makeInk(root, { line: color, fill: 0x000000, mark: new THREE.Color(color).multiplyScalar(.42).getHex(), tint: items.map(i => i.c) }); scene.add(root); ink.size(v); wait.hidden = true; marks(); sync(); v.ask(); }
+    ink = makeInk(root, { line: color, fill: 0x000000, mark: new THREE.Color(color).multiplyScalar(.42).getHex(), tint: items.map(i => i.c), light: f.light }); scene.add(root); ink.size(v); wait.hidden = true; marks(); sync(); v.ask(); }
   // joints: every group's matrix is the product of the joints that carry it
   function pose(t) { const M = {}, a = cfg.move.pose(t); cfg.move.joints.forEach((j, i) => { const p = new THREE.Vector3(...j.at), J = new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...j.dir).normalize(), a[i])).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z)); for (const g of j.on) M[g] = M[g] ? M[g].clone().multiply(J) : J; }); return M; }
   // Fit. The model fills its window up to a fixed margin in pixels, at any window size. As you turn it the view backs off at once when
@@ -43,7 +43,7 @@ const modelWindow = () => {
   let side = 0;
   function frame() { const n = need(), b = v.w + 'x' + v.h; fit = b === box ? Math.max(fit, n) : n; box = b; v.span = [fit * v.w, fit * v.h]; v.oy = ((EDGE.bottom - EDGE.top) / 2 - mid / fit * v.zoom) / v.h; v.ox = -side / fit * v.zoom / v.w; }
   function draw() { if (!ink) return; const xr = mode === 'xray', ax = cfg.axis || 0, M = cfg.move ? pose(mt) : null;
-    for (const it of items) { if (M) { M[it.n] ? it.h.matrix.copy(M[it.n]) : it.h.matrix.identity(); } else { it.h.matrix.identity(); it.h.matrix.elements[12 + ax] = (cfg.spread?.[it.n] || 0) * out; } it.h.matrixWorldNeedsUpdate = true; it.mesh.visible = !xr; it.w.visible = xr; } root.updateMatrixWorld(true);
+    for (const it of items) { if (M) { M[it.n] ? it.h.matrix.copy(M[it.n]) : it.h.matrix.identity(); } else { it.h.matrix.identity(); it.h.matrix.elements[12 + ax] = (cfg.spread?.[it.n] || 0) * out; } it.h.matrixWorldNeedsUpdate = true; it.mesh.visible = !xr && (it.solid === undefined || !!it.solid === (mode === 'solid')); it.w.visible = xr; } root.updateMatrixWorld(true);
     if (xr) { v.renderer.setRenderTarget(null); v.renderer.setClearColor(0, 0); v.renderer.render(scene, v.cam); } else { const h = hot >= 0 ? items.filter(i => i.n === cfg.marks[hot].part).map(i => i.mesh.userData.id) : [-1]; ink.hi.set(Math.min(...h), Math.max(...h)); ink.shade = mode === 'solid' ? 1 : 0; ink.draw(v, scene, [{ cam: v.cam }]); }
     [...el.querySelector('.ms').children].forEach((m, i) => { const k = cfg.marks[i], g = items.find(q => q.n === k.part), [x, y] = v.project(vec.set(...k.at).applyMatrix4(g.h.matrix)); m.style.transform = `translate(${x}px,${y}px)`; });
     const per = (v.cam.right - v.cam.left) / 10; el.querySelector('.st').innerHTML = `<b>Tr 1</b> Model ${{ lines: 'Lines', xray: 'X-ray', solid: 'Solid' }[mode]} ${per.toFixed(1)}mm/`; const a = ((v.az * 180 / Math.PI + 180) % 360 + 360) % 360 - 180; el.querySelector('.sx').innerHTML = `<i>1</i>&gt;Az ${a.toFixed(1)}\u00b0 &nbsp; El ${(v.el * 180 / Math.PI).toFixed(1)}\u00b0<span>${cfg.cap}</span>`; }

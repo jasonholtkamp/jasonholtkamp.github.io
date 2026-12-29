@@ -21,8 +21,11 @@ const ASRA = (() => {
   return { ik, fk, at, loop, REST, UP, get period() { plan(); return total; }, get segs() { plan(); return segs; }, servo: t => at(t).map((x, k) => (x - UP[k]) * 180 / PI) };
 })();
 
+// Models whose parts have the colors of the real hardware (set by assign_part_colors.py) are lit more brightly in Solid, so a yellow part stays yellow.
+const REAL = [.52, .5];
+
 const MODELS = {
-  testbench: { type: 'model', src: 'media/testbench.json', cap: 'CAD model of the testbench.', alt: '3D model of the testbench: a motor turning two rotors either side of a circuit board', axis: 0, view: { az: .62, el: .34 },
+  testbench: { type: 'model', src: 'media/testbench.json', cap: 'CAD model of the testbench.', alt: '3D model of the testbench: a motor turning two rotors either side of a circuit board', axis: 0, view: { az: .62, el: .34 }, light: REAL,
     spread: { 'Block A': -95, 'Bearing A': -60, 'Rotor A': -38, 'Stator board': 0, 'Rotor B': 38, 'Bearing B': 66, 'Block B': 92, Coupling: 112, 'Motor block': 134, Motor: 172 },
     marks: [{ part: 'Stator board', at: [115, 64, 48], t: 'Stator board' }, { part: 'Rotor A', at: [98, 60, 0], t: 'Rotor' }, { part: 'Block A', at: [12, 19, 30], t: 'Split bearing block' }, { part: 'Motor', at: [265, 29, 0], t: 'Brushless motor' }] },
   // The generator as it was simulated in Maxwell, in the colors it has there: red and blue are the two magnet directions, and each phase has its own coils.
@@ -33,13 +36,13 @@ const MODELS = {
     move: { label: 'Sweep', auto: true, rate: 3, from: 2.6, get period() { return ASRA.loop.period; }, pose: t => ASRA.loop.at(t).map((x, k) => x - ASRA.REST[k]),
       joints: [{ on: ['g1', 'g2', 'g3', 'g4'], at: [0, 0, 0], dir: [0, 1, 0] }, { on: ['g2', 'g3', 'g4'], at: [37.41, 97.91, 0], dir: [0, 0, 1] }, { on: ['g3', 'g4'], at: [105.51, 129.32, 0], dir: [0, 0, 1] }, { on: ['g4'], at: [169.16, 177.78, 0], dir: [0, 0, 1] }] },
     marks: [{ part: 'g1', at: [37.4, 109, 0], t: 'Shoulder' }, { part: 'g2', at: [105.5, 146, 0], t: 'Elbow' }, { part: 'g3', at: [172, 195, 0], t: 'Wrist' }, { part: 'Reach', at: [0, -10, 168], t: 'Upright sweeping range' }] },
-  mae3: { type: 'model', src: 'media/mae3-arm.json', cap: 'CAD model of Mecha-Bicep. The timing belts were not modeled.', alt: '3D model of a two-segment robot arm with a curved gripper', view: { az: .5, el: .2 }, xray: .28,
+  mae3: { type: 'model', src: 'media/mae3-arm.json', cap: 'CAD model of Mecha-Bicep. The timing belts were not modeled.', alt: '3D model of a two-segment robot arm with a curved gripper', view: { az: .5, el: .2 }, xray: .28, light: REAL,
     // The shafts run along (1, 0, 1) in the CAD, so both joints swing the arm in its own vertical plane. It reaches out high, comes down and rakes back in.
     // The belt runs from a pulley on the shoulder's axis, so that pulley turns with the upper arm and not with the lower one.
     move: { label: 'Move', period: 12, rate: 1, from: 0, pose: t => { const w = t / 12 * 2 * Math.PI - .7956, a = -.3 - .42 * Math.sin(w), up = .4 * Math.cos(w) - .28; return [a, up - a, up]; },
       joints: [{ on: ['Lower arm', 'Upper arm', 'Gripper', 'Lower jaw'], at: [171.45, 85.4, -215.75], dir: [1, 0, 1] }, { on: ['Upper arm', 'Gripper', 'Lower jaw'], at: [111.95, 263.05, -155.35], dir: [1, 0, 1] }, { on: ['Belt drive'], at: [171.45, 85.4, -215.75], dir: [1, 0, 1] }] },
     marks: [{ part: 'Base', at: [140, 45, -135], t: 'Motors on the base' }, { part: 'Upper arm', at: [112, 298, -155], t: 'Belt-driven elbow' }, { part: 'Gripper', at: [300, 330, -330], t: 'Talon gripper' }, { part: 'Base drive', at: [1, 91, -161], t: 'Base rotation wheel' }] },
-  gripper: { type: 'model', src: 'media/gripper.json', cap: 'CAD model of the talon gripper.', alt: '3D model of a gripper with two fixed upper talons and three lower talons that close against them', view: { az: 2.2, el: .3 },
+  gripper: { type: 'model', src: 'media/gripper.json', cap: 'CAD model of the talon gripper.', alt: '3D model of a gripper with two fixed upper talons and three lower talons that close against them', view: { az: 2.2, el: .3 }, light: REAL,
     move: { label: 'Open', period: 4, rate: 1, from: 0, pose: t => { const a = .75 * (1 - Math.cos(t / 4 * 2 * Math.PI)) / 2; return [-a, a * 40 / 18]; }, joints: [{ on: ['Lower jaw'], at: [37, 29.1, -42.55], dir: [1, 0, 0] }, { on: ['Pinion'], at: [50, 28.95, -18.35], dir: [1, 0, 0] }] },
     marks: [{ part: 'Lower jaw', at: [53, 45, -42.5], t: 'Gear pressed onto the rod' }, { part: 'Upper jaw', at: [22, 63, -120], t: 'Fixed upper talons' }, { part: 'Lower jaw', at: [67, 40, -100], t: 'Lower talons' }, { part: 'Housing', at: [71, 45, -10], t: 'Printed core' }] },
 };

@@ -55,31 +55,34 @@ function makeView(canvas, draw) {
 }
 
 // Ink: one pass stores normals and part ids, a second pass draws a line wherever they change.
-function makeInk(root, { line = 0x121419, fill = 0xffffff, mark = 0xffe63d, tint } = {}) {
+function makeInk(root, { line = 0x121419, fill = 0xffffff, mark = 0xffe63d, tint, light = tint?.some(Boolean) ? [.28, .6] : [.12, .5] } = {}) { // light: how bright a surface is in Solid facing away from the lamp, and how much facing it adds
   let id = 0; root.traverse(o => { if (!o.isMesh) return; o.userData.id = ++id; const n = id;
     o.material = new THREE.ShaderMaterial({ uniforms: { id: { value: new THREE.Vector2(Math.floor(n / 256) / 255, (n % 256) / 255) } }, side: THREE.DoubleSide, blending: THREE.NoBlending,
       vertexShader: 'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: 'uniform vec2 id;varying vec3 n;void main(){vec3 m=normalize(n);if(m.z<0.)m=-m;gl_FragColor=vec4(m.xy*.5+.5,id);}' }); });
-  // the color of each part in Solid: its own if the model has one, or else the color of the lines
-  const pal = new Uint8Array(1024), pc = new THREE.Color(); for (let i = 0; i < 256; i++) { pc.set(tint?.[i - 1] || line); pal.set([pc.r * 255, pc.g * 255, pc.b * 255, 255], i * 4); } const tex = new THREE.DataTexture(pal, 256, 1, THREE.RGBAFormat); tex.needsUpdate = true;
+  // the color of each part in Solid: its own if the model has one, or else the color of the lines. '#rrggbbaa' is a clear part, which shows what is behind it.
+  const pal = new Uint8Array(1024), pc = new THREE.Color(), clear = []; for (let i = 0; i < 256; i++) { const c = tint?.[i - 1] || line, a = c.length > 7 ? parseInt(c.slice(7), 16) : 255; pc.set(a < 255 ? c.slice(0, 7) : c); pal.set([pc.r * 255, pc.g * 255, pc.b * 255, a], i * 4); }
+  if (tint) root.traverse(o => { if (o.isMesh && tint[o.userData.id - 1]?.length > 7) clear.push(o); }); const tex = new THREE.DataTexture(pal, 256, 1, THREE.RGBAFormat); tex.needsUpdate = true;
   const rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-  const mat = new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture }, tn: { value: tex }, tt: { value: tint?.some(Boolean) ? 1 : 0 }, px: { value: new THREE.Vector2() }, k: { value: 1 }, hi: { value: new THREE.Vector2(-1, -1) }, lc: { value: new THREE.Color(line) }, fc: { value: new THREE.Color(fill) }, mc: { value: new THREE.Color(mark) }, sh: { value: 0 } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+  const mat = new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture }, tn: { value: tex }, tt: { value: tint?.some(Boolean) ? 1 : 0 }, px: { value: new THREE.Vector2() }, k: { value: 1 }, hi: { value: new THREE.Vector2(-1, -1) }, lc: { value: new THREE.Color(line) }, fc: { value: new THREE.Color(fill) }, mc: { value: new THREE.Color(mark) }, sh: { value: 0 }, cl: { value: 0 }, li: { value: new THREE.Vector2(...light) } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `uniform sampler2D t,tn;uniform vec2 px,hi;uniform vec3 lc,fc,mc;uniform float k,sh,tt;varying vec2 u;
+    fragmentShader: `uniform sampler2D t,tn;uniform vec2 px,hi,li;uniform vec3 lc,fc,mc;uniform float k,sh,tt,cl;varying vec2 u;
       float I(vec4 c){return floor(c.b*255.+.5)*256.+floor(c.a*255.+.5);}vec3 N(vec4 c){vec2 q=c.rg*2.-1.;return vec3(q,sqrt(max(0.,1.-dot(q,q))));}
       float e(vec4 c,float i,vec2 p,vec2 d){vec4 a=texture2D(t,p+d*px*k);if(I(a)!=i)return 1.;if(i<.5)return 0.;return step(.13,1.-dot(N(a),N(c)));}
       float o(float i,vec2 p,vec2 d){float a=I(texture2D(t,p+d*px*k*2.));return (a<.5)!=(i<.5)?1.:0.;}
       void main(){vec4 s=vec4(0.);for(int j=0;j<4;j++){vec2 p=u+px*vec2(j<2?-.5:.5,j==0||j==2?-.5:.5);vec4 c=texture2D(t,p);float i=I(c);
         float g=max(max(e(c,i,p,vec2(1.,0.)),e(c,i,p,vec2(0.,1.))),max(e(c,i,p,vec2(-1.,0.)),e(c,i,p,vec2(0.,-1.))));
         g=max(g,max(max(o(i,p,vec2(1.,0.)),o(i,p,vec2(0.,1.))),max(o(i,p,vec2(-1.,0.)),o(i,p,vec2(0.,-1.)))));
-        vec3 T=texture2D(tn,vec2((min(i,255.)+.5)/256.,.5)).rgb,f=(i>hi.x-.5&&i<hi.y+.5)?mc:fc;f=mix(f,T*(.12+.16*tt+(.5+.1*tt)*max(0.,dot(N(c),vec3(-.37,.56,.74)))),sh*((i>hi.x-.5&&i<hi.y+.5)?.35:1.));float a=i>.5?1.:g*(1.-sh*tt);s+=vec4(mix(f,i>.5?mix(lc,T,sh):lc,g)*a,a);}gl_FragColor=s/4.;}` });
+        vec4 Q=texture2D(tn,vec2((min(i,255.)+.5)/256.,.5));vec3 T=Q.rgb,f=(i>hi.x-.5&&i<hi.y+.5)?mc:fc;f=mix(f,T*(li.x+li.y*max(0.,dot(N(c),vec3(-.37,.56,.74)))),sh*((i>hi.x-.5&&i<hi.y+.5)?.35:1.));float a=i>.5?1.:g*(1.-sh*tt);if(cl>.5)a=i>.5&&Q.a<.99?mix(Q.a,.8,g):0.;s+=vec4(mix(f,i>.5?mix(lc,T,sh):lc,g)*a,a);}gl_FragColor=s/4.;}` });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat), flat = new THREE.Scene(), fcam = new THREE.Camera(); quad.frustumCulled = false; flat.add(quad);
   return { rt, hi: mat.uniforms.hi.value, set shade(x) { mat.uniforms.sh.value = x; },
     size(v) { const d = v.renderer.getPixelRatio(), q = d > 1.5 ? 1.5 : 2, w = Math.round(v.w * d * q), h = Math.round(v.h * d * q); rt.setSize(w, h); mat.uniforms.px.value.set(1 / w, 1 / h); mat.uniforms.k.value = Math.max(1, d * q * .55); },
     // passes: a list of { cam, box } where box is [x, y, w, h] as fractions of the canvas, measured from the bottom left
-    draw(v, scene, passes) { const r = v.renderer; r.setRenderTarget(rt); r.setClearColor(0, 0); rt.scissorTest = false; r.clear(); r.autoClear = false;
+    draw(v, scene, passes) { const see = mat.uniforms.sh.value && clear.length; if (see) clear.forEach(m => { m.visible = false; }); this.pass(v, scene, passes);
+      if (see) { clear.forEach(m => { m.visible = true; }); mat.uniforms.cl.value = 1; mat.blending = THREE.CustomBlending; this.pass(v, scene, passes); mat.uniforms.cl.value = 0; mat.blending = THREE.NoBlending; } },
+    pass(v, scene, passes) { const r = v.renderer; r.setRenderTarget(rt); r.setClearColor(0, 0); rt.scissorTest = false; r.clear(); r.autoClear = false;
       for (const p of passes) { const b = p.box || [0, 0, 1, 1], X = [b[0] * rt.width, b[1] * rt.height, b[2] * rt.width, b[3] * rt.height].map(Math.round); rt.viewport.set(...X); rt.scissor.set(...X); rt.scissorTest = true; r.setRenderTarget(rt); p.before && p.before(); r.render(scene, p.cam); }
-      rt.scissorTest = false; rt.viewport.set(0, 0, rt.width, rt.height); r.setRenderTarget(null); r.autoClear = true; r.render(flat, fcam); } };
+      rt.scissorTest = false; rt.viewport.set(0, 0, rt.width, rt.height); r.setRenderTarget(null); r.autoClear = !mat.uniforms.cl.value; r.render(flat, fcam); r.autoClear = true; } };
 }
 
 // three.js is only needed for models, so it loads the first time one is opened
